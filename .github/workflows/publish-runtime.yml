@@ -45,6 +45,8 @@ jobs:
             npm run validate:playtest --prefix source
             node scripts/build-runtime-site.mjs --source source --out site
           done < source-commits.txt
+      - name: Verify live game and build the reduced compatibility snapshot
+        run: node scripts/stage-retired-runtime.mjs
       - name: Configure Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
@@ -54,7 +56,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: site-retired
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
