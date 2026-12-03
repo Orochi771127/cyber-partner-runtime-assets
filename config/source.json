@@ -4,7 +4,12 @@
   "versions": [
     {
       "commit": "63776034296faa32f3498f94396c0e825403a340",
-      "committedAt": "2026-11-04T20:21:05Z"
+      "committedAt": "2026-11-04T20:21:05Z",
+      "neutralRollout": {
+        "releaseId": "b3e7fd755171fb9b70b2dd581d5179aaf9c2a660",
+        "baseManifestSha256": "0fa8a1bb59f5bed2bbfb9f5f0ab436eaff7bb21c92af9a670cd4f5854f0c4452",
+        "manifestSha256": "59a24d3a4aa8e192c69bdffc3e9ea6059b14d4db5b68a6cbd6e4c2c4f93634d8"
+      }
     }
   ],
   "assetPrefix": "assets/production/characters/"
