@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {buildNeutralRollout} from './build-neutral-rollout.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
@@ -46,6 +47,10 @@ fs.writeFileSync(path.join(output,'.nojekyll'),'');
 const versions=fs.readdirSync(path.join(output,'v')).sort();
 const body=versions.map(v=>`<li><a href="v/${v}/runtime-manifest.json">${v}</a></li>`).join('');
 fs.writeFileSync(path.join(output,'index.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cyber Partner Runtime Assets</title><style>body{max-width:56rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui;color:#182433}code{overflow-wrap:anywhere}li{overflow-wrap:anywhere}a{color:#0969da}</style><h1>Cyber Partner Runtime Assets</h1><p>Versioned character files used by the public Cyber Partner: Tournament playtest.</p><p>Production sources, reference artwork and candidates are kept in the private animation repository.</p><h2>Published versions</h2><ul>${body}</ul></html>\n`);
+if(version.neutralRollout){
+ const neutral=await buildNeutralRollout({source,output,commit,profile:version.neutralRollout});
+ console.log(JSON.stringify({status:'NEUTRAL_COMPATIBILITY_RELEASE_BUILT',releaseId:neutral.manifest.neutralRelease,manifestSha256:neutral.manifestSha256,fileCount:neutral.manifest.files.length}));
+}
 let siteBytes=0;function measure(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())measure(p);else siteBytes+=fs.statSync(p).size;}}measure(output);
 if(siteBytes>1_000_000_000)throw Error(`PAGES_SITE_TOO_LARGE:${siteBytes}`);
 console.log(JSON.stringify({status:'PUBLIC_CHARACTER_SNAPSHOT_BUILT',sourceCommit:commit,fileCount:files.length,assetBytes:manifest.totalBytes,siteBytes,manifestSha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(dest,'runtime-manifest.json'))).digest('hex')}));
